@@ -1,0 +1,115 @@
+import pygame
+from random import randint
+from copy import deepcopy
+
+ANTAL_RK = 4
+
+RUTSTORLEK = 120
+SKÄRMXY = ANTAL_RK*RUTSTORLEK
+
+SVART = (0, 0, 0)
+VIT = (255, 255, 255)
+BLÅ = (0, 0, 255)
+
+bräde = [tal for tal in range(1, ANTAL_RK**2)]
+bräde.append(0)
+bräde = [bräde[i:i+ANTAL_RK] for i in range(0, len(bräde), ANTAL_RK)]
+original_bräde = deepcopy(bräde)
+
+pos = [] # Variabel som tar emot musposition
+
+pygame.init()
+skärm = pygame.display.set_mode((SKÄRMXY,SKÄRMXY))
+
+huvud_font = pygame.font.SysFont("times new roman bold", 2*RUTSTORLEK//3)
+res_font = pygame.font.SysFont("times new roman bold", 4*RUTSTORLEK//3)
+rq_font = pygame.font.SysFont("times new roman bold", RUTSTORLEK//3)
+
+avkl_text_1 = huvud_font.render("Finished in", True, SVART)
+avkl_rect_1 = avkl_text_1.get_rect()
+avkl_rect_1.center = (SKÄRMXY//2, SKÄRMXY//5)
+
+avkl_text_2 = huvud_font.render("tries", True, SVART)
+avkl_rect_2 = avkl_text_2.get_rect()
+avkl_rect_2.center = (SKÄRMXY//2, 3*SKÄRMXY//5)
+
+rq_text = rq_font.render("Press r to restart or q to quit", True, SVART)
+rq_rect = rq_text.get_rect()
+rq_rect.center = (SKÄRMXY//2, 4*SKÄRMXY//5)
+
+def rita_bräde():
+    skärm.fill(VIT)
+    for rad in range(len(bräde)):
+        for kolumn in range(len(bräde[rad])):
+            if bräde[rad][kolumn] != 0:
+                rut_text = huvud_font.render(str(bräde[rad][kolumn]), True, SVART)
+                rut_rect = rut_text.get_rect()
+                rut_rect.center = (RUTSTORLEK//2+kolumn*RUTSTORLEK, RUTSTORLEK//2+rad*RUTSTORLEK)
+                
+                skärm.blit(rut_text, rut_rect)
+    pygame.display.flip()
+
+def plats_byte(koordinat):
+    for rad in range(len(bräde)):
+        for kolumn in range(len(bräde[rad])):
+            if bräde[rad][kolumn] == 0:
+                tom = [rad, kolumn]
+    if abs(koordinat[0]-tom[0]) == 1 and koordinat[1]-tom[1] == 0\
+       or koordinat[0]-tom[0] == 0 and abs(koordinat[1]-tom[1]) == 1:
+        bräde[koordinat[0]][koordinat[1]], bräde[tom[0]][tom[1]]\
+                                           = bräde[tom[0]][tom[1]], bräde[koordinat[0]][koordinat[1]]
+        return True
+    else:
+        return False
+
+bland_flytt = 0
+while bland_flytt < 5:
+    koord = [randint(0, ANTAL_RK-1), randint(0, ANTAL_RK-1)]
+    if plats_byte(koord):
+        bland_flytt += 1
+
+kör = True
+flytt = 0
+while kör:
+    rita_bräde()
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            kör = False
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            koord = list(pygame.mouse.get_pos())
+            koord[0], koord[1] = koord[1]//RUTSTORLEK, koord[0]//RUTSTORLEK
+            if plats_byte(koord):
+                flytt += 1
+
+    if bräde == original_bräde:
+        kör = False   
+
+#rita_bräde()
+skärm.fill(VIT)
+res_text = res_font.render(str(flytt), True, BLÅ)
+res_rect = res_text.get_rect()
+res_rect.center = (SKÄRMXY//2, 2*SKÄRMXY//5)
+
+skärm.blit(res_text, res_rect)
+skärm.blit(avkl_text_1, avkl_rect_1)
+skärm.blit(avkl_text_2, avkl_rect_2)
+skärm.blit(rq_text, rq_rect)
+
+pygame.display.flip()
+print("Du klarade spelet på", flytt, "flyttar!")
+input("Tryck retur för att stänga programmet: ")
+
+    
+
+    
+    
+
+
+
+
+
+
+        
+    
+        
